@@ -9,37 +9,31 @@ export const useSmoothScroll = (isLocked: boolean = true) => {
   const lenisRef = useRef<Lenis | null>(null);
 
   useEffect(() => {
-    // 1. Set scroll restoration to manual and ensure top scroll
     if ('scrollRestoration' in history) {
       history.scrollRestoration = 'manual';
     }
     window.scrollTo(0, 0);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) {
-      return;
-    }
+    if (prefersReducedMotion) return;
 
-    // Initialize Lenis
     const lenis = new Lenis({
-      duration: 1.2,
+      duration: 1.15,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: 'vertical',
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.8,
+      touchMultiplier: 1.6,
     });
 
     lenisRef.current = lenis;
 
-    // Initially stop scroll while locked
     if (isLocked) {
       lenis.stop();
       document.body.classList.add('lock-scroll');
     }
 
-    // Connect Lenis with GSAP ScrollTrigger
     lenis.on('scroll', ScrollTrigger.update);
 
     const tickerCallback = (time: number) => {
@@ -57,7 +51,6 @@ export const useSmoothScroll = (isLocked: boolean = true) => {
     };
   }, []);
 
-  // Watch lock state changes
   useEffect(() => {
     const lenis = lenisRef.current;
     if (!lenis) return;

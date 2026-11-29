@@ -1,58 +1,74 @@
 import React, { useRef, useState } from 'react';
-import { motion } from 'framer-motion';
+import { useQuality } from '../hooks/useQuality';
 
 interface MagneticButtonProps {
   children: React.ReactNode;
-  className?: string;
   href?: string;
   onClick?: () => void;
+  className?: string;
+  target?: string;
+  rel?: string;
 }
 
 export const MagneticButton: React.FC<MagneticButtonProps> = ({
   children,
-  className = '',
   href,
   onClick,
+  className = '',
+  target,
+  rel,
 }) => {
-  const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
+  const { quality, isTouch } = useQuality();
+  const btnRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
+  const [pos, setPos] = useState({ x: 0, y: 0 });
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    // Only enable magnetic pull on desktop pointers
-    if (window.matchMedia('(pointer: coarse)').matches) return;
+  const disabled = isTouch || quality === 'low';
 
-    const { clientX, clientY } = e;
-    if (!ref.current) return;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const x = (clientX - (left + width / 2)) * 0.25;
-    const y = (clientY - (top + height / 2)) * 0.25;
-    setPosition({ x, y });
+  const handleMouseMove = (e: React.MouseEvent) => {
+    if (disabled || !btnRef.current) return;
+    const rect = btnRef.current.getBoundingClientRect();
+    const x = (e.clientX - rect.left - rect.width / 2) * 0.22;
+    const y = (e.clientY - rect.top - rect.height / 2) * 0.22;
+    setPos({ x, y });
   };
 
   const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
+    setPos({ x: 0, y: 0 });
   };
 
-  const content = (
-    <motion.div
-      ref={ref}
+  const style: React.CSSProperties = {
+    transform: `translate3d(${pos.x}px, ${pos.y}px, 0)`,
+    transition: 'transform 0.2s cubic-bezier(0.22, 1, 0.36, 1)',
+  };
+
+  if (href) {
+    return (
+      <a
+        ref={btnRef}
+        href={href}
+        target={target}
+        rel={rel}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={handleMouseLeave}
+        style={style}
+        className={className}
+      >
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      ref={btnRef}
+      type="button"
+      onClick={onClick}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
-      transition={{ type: 'spring', stiffness: 220, damping: 15, mass: 0.1 }}
-      className="inline-block"
+      style={style}
+      className={className}
     >
-      {href ? (
-        <a href={href} className={className} onClick={onClick}>
-          {children}
-        </a>
-      ) : (
-        <button className={className} onClick={onClick}>
-          {children}
-        </button>
-      )}
-    </motion.div>
+      {children}
+    </button>
   );
-
-  return content;
 };

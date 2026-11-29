@@ -1,67 +1,61 @@
 import React, { useEffect, useRef, useState } from 'react';
 
+const STATEMENT =
+  'We design, build and market digital experiences that make people stop scrolling. From first idea to launch day and beyond, Wonderpop turns ambitious brands into unforgettable ones.';
+
 export const AboutSection: React.FC = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [litRatio, setLitRatio] = useState(0);
 
-  const fullText =
-    'We design, build and market digital experiences that make people stop scrolling. From first idea to launch day and beyond, Wonderpop turns ambitious brands into unforgettable ones.';
-
-  const words = fullText.split(' ');
+  const words = STATEMENT.split(' ');
 
   useEffect(() => {
-    const handleScroll = () => {
-      const container = containerRef.current;
-      if (!container) return;
+    let rafId = 0;
 
-      const rect = container.getBoundingClientRect();
-      const windowHeight = window.innerHeight;
-
-      // Start highlighting when element enters viewport (bottom 85%), finish when centered/exiting
-      const start = windowHeight * 0.85;
-      const end = windowHeight * 0.2;
-      const total = start - end;
-      const current = start - rect.top;
-
-      const progress = Math.max(0, Math.min(1, current / total));
-      setScrollProgress(progress);
+    const update = () => {
+      rafId = 0;
+      const el = sectionRef.current;
+      if (!el) return;
+      const rect = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      // Map section center traversal through viewport to [0, 1]
+      const progress = Math.max(0, Math.min(1, (vh * 0.85 - rect.top) / (vh * 0.65 + rect.height * 0.5)));
+      setLitRatio(progress);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
+    const onScroll = () => {
+      if (!rafId) rafId = requestAnimationFrame(update);
+    };
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    update();
+
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
   }, []);
+
+  const litCount = Math.floor(litRatio * words.length);
 
   return (
     <section
-      ref={containerRef}
-      className="relative py-28 sm:py-36 px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto flex flex-col items-center justify-center text-center select-none"
+      id="philosophy"
+      ref={sectionRef}
+      className="relative pt-24 sm:pt-32 pb-[20vh] px-4 sm:px-6 lg:px-8 max-w-5xl mx-auto text-center z-10"
     >
-      {/* Decorative subtle backdrop tags */}
-      <div className="text-xs sm:text-sm font-bold uppercase tracking-[0.3em] text-[#FF6B4A] mb-8 px-4 py-1.5 rounded-full bg-coral-500/10 border border-[#FF6B4A]/20">
+      <div className="inline-block px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-[0.22em] text-[#FF6B4A] bg-orange-100/80 dark:bg-orange-950/40 border border-[#FF6B4A]/30 mb-8">
         Our Philosophy
       </div>
 
-      <h2 className="text-3xl sm:text-5xl md:text-6xl font-extrabold leading-[1.25] tracking-tight max-w-4xl text-[#14102A] dark:text-white">
-        {words.map((word, index) => {
-          const wordProgress = (index + 1) / words.length;
-          const isLit = scrollProgress >= wordProgress - 0.05;
-
-          const isWonderpop = word.includes('Wonderpop');
-          const isUnforgettable = word.includes('unforgettable');
-
+      <h2 className="text-3xl sm:text-5xl md:text-[54px] font-extrabold leading-[1.22] tracking-tight text-[#14102A] dark:text-white">
+        {words.map((word, idx) => {
+          const isLit = idx <= litCount;
           return (
             <span
-              key={index}
-              className={`inline-block mr-[0.28em] transition-all duration-300 ${
-                isLit
-                  ? isWonderpop
-                    ? 'text-[#4B2DB8] dark:text-[#FF9BD0] font-black opacity-100 scale-[1.03]'
-                    : isUnforgettable
-                    ? 'text-[#FF6B4A] font-black opacity-100 scale-[1.03]'
-                    : 'text-[#14102A] dark:text-white opacity-100'
-                  : 'text-[#5D5878] dark:text-[#A49FC0] opacity-25'
+              key={idx}
+              className={`inline-block mr-[0.26em] transition-opacity duration-300 ${
+                isLit ? 'opacity-100' : 'opacity-20'
               }`}
             >
               {word}

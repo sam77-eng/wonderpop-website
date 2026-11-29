@@ -20,7 +20,6 @@ export const ContactCTA: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Trigger joyful confetti celebration
     try {
       confetti({
         particleCount: 120,
@@ -28,13 +27,12 @@ export const ContactCTA: React.FC = () => {
         origin: { y: 0.6 },
         colors: ['#4B2DB8', '#FF6B4A', '#FFD23F', '#2EC4B6', '#FF9BD0'],
       });
-    } catch (err) {
-      // Confetti fallback
+    } catch {
+      // Fallback
     }
 
     setSubmitted(true);
 
-    // Open email draft addressed to both founders
     const recipientEmails = `${vamshi.email},${sam.email}`;
     const subject = encodeURIComponent(
       `Wonderpop Inquiry: ${formData.service} from ${formData.name || 'Client'}`
@@ -47,29 +45,10 @@ export const ContactCTA: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <section id="contact" className="relative z-20 py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
       <div className="relative rounded-[36px] sm:rounded-[48px] bg-gradient-to-br from-[#4B2DB8] via-[#7B32B6] to-[#FF6B4A] text-white p-8 sm:p-14 lg:p-20 overflow-hidden shadow-2xl">
-        {/* Floating Cartoon/Emoji Stickers */}
-        <span className="absolute left-[5%] top-[12%] text-4xl sm:text-5xl animate-bounce delay-1000 select-none pointer-events-none opacity-85">
-          🚀
-        </span>
-        <span className="absolute right-[6%] top-[16%] text-4xl sm:text-5xl animate-bounce delay-2000 select-none pointer-events-none opacity-85">
-          💡
-        </span>
-        <span className="absolute left-[8%] bottom-[12%] text-4xl sm:text-5xl animate-bounce delay-3000 select-none pointer-events-none opacity-85">
-          🎨
-        </span>
-        <span className="absolute right-[8%] bottom-[14%] text-4xl sm:text-5xl animate-bounce select-none pointer-events-none opacity-85">
-          📈
-        </span>
-
-        {/* Ambient Glow Circles inside panel */}
-        <div className="absolute -top-32 -right-32 w-80 h-80 rounded-full bg-white/15 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-32 -left-32 w-80 h-80 rounded-full bg-black/25 blur-3xl pointer-events-none" />
-
         <div className="relative z-10 max-w-3xl mx-auto text-center mb-12">
-          {/* Badge */}
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-xs sm:text-sm font-bold uppercase tracking-widest text-white mb-6">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs sm:text-sm font-bold uppercase tracking-widest text-white mb-6">
             <Sparkles size={14} className="text-[#FFD23F]" />
             <span>Ready to Scale</span>
           </div>
@@ -82,13 +61,12 @@ export const ContactCTA: React.FC = () => {
             Tell us your idea. We’ll bring the magic.
           </p>
 
-          {/* Quick WhatsApp Chat Buttons */}
           <div className="flex flex-wrap items-center justify-center gap-4">
             <a
               href={vamshi.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-full font-bold text-sm sm:text-base bg-white text-[#14102A] hover:bg-[#FAF7FE] shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-full font-bold text-sm sm:text-base bg-white text-[#14102A] hover:bg-[#FAF7FE] shadow-lg transition-transform hover:-translate-y-0.5"
             >
               <MessageSquare size={18} className="text-[#4B2DB8]" />
               <span>Chat with Vamshi</span>
@@ -98,7 +76,7 @@ export const ContactCTA: React.FC = () => {
               href={sam.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-full font-bold text-sm sm:text-base bg-white text-[#14102A] hover:bg-[#FAF7FE] shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all"
+              className="inline-flex items-center gap-2 px-6 sm:px-8 py-3.5 rounded-full font-bold text-sm sm:text-base bg-white text-[#14102A] hover:bg-[#FAF7FE] shadow-lg transition-transform hover:-translate-y-0.5"
             >
               <MessageSquare size={18} className="text-[#FF6B4A]" />
               <span>Chat with Sam</span>
@@ -106,8 +84,7 @@ export const ContactCTA: React.FC = () => {
           </div>
         </div>
 
-        {/* Contact Form Container */}
-        <div className="relative z-10 max-w-2xl mx-auto bg-white/10 backdrop-blur-xl border border-white/20 rounded-[28px] p-6 sm:p-10 shadow-xl">
+        <div className="relative z-10 max-w-2xl mx-auto bg-white/10 border border-white/20 rounded-[28px] p-6 sm:p-10 shadow-xl">
           {submitted ? (
             <motion.div
               initial={{ opacity: 0, scale: 0.95 }}
@@ -120,6 +97,7 @@ export const ContactCTA: React.FC = () => {
                 Your email client has opened with a direct draft to both Vamshi and Sam. You can also message them directly on WhatsApp above anytime!
               </p>
               <button
+                type="button"
                 onClick={() => setSubmitted(false)}
                 className="mt-4 px-6 py-2 rounded-full text-xs font-semibold bg-white/20 hover:bg-white/30 text-white transition-colors"
               >
@@ -129,7 +107,6 @@ export const ContactCTA: React.FC = () => {
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-5 text-left">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Name */}
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-white/80 mb-2">
                     Your Name *
@@ -140,11 +117,10 @@ export const ContactCTA: React.FC = () => {
                     placeholder="e.g. Alex Morgan"
                     value={formData.name}
                     onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFD23F] focus:border-transparent transition-all text-sm"
+                    className="w-full px-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFD23F] text-sm"
                   />
                 </div>
 
-                {/* Contact Email or Phone */}
                 <div>
                   <label className="block text-xs font-bold uppercase tracking-wider text-white/80 mb-2">
                     Email or Phone *
@@ -155,12 +131,11 @@ export const ContactCTA: React.FC = () => {
                     placeholder="alex@company.com"
                     value={formData.contact}
                     onChange={(e) => setFormData({ ...formData, contact: e.target.value })}
-                    className="w-full px-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFD23F] focus:border-transparent transition-all text-sm"
+                    className="w-full px-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFD23F] text-sm"
                   />
                 </div>
               </div>
 
-              {/* Service Dropdown */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-white/80 mb-2">
                   Service Interested In
@@ -168,7 +143,7 @@ export const ContactCTA: React.FC = () => {
                 <select
                   value={formData.service}
                   onChange={(e) => setFormData({ ...formData, service: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl bg-[#14102A]/80 border border-white/25 text-white focus:outline-none focus:ring-2 focus:ring-[#FFD23F] focus:border-transparent transition-all text-sm"
+                  className="w-full px-4 py-3 rounded-2xl bg-[#14102A]/85 border border-white/25 text-white focus:outline-none focus:ring-2 focus:ring-[#FFD23F] text-sm"
                 >
                   {SERVICES_DATA.map((srv) => (
                     <option key={srv.id} value={srv.title} className="bg-[#14102A] text-white">
@@ -178,7 +153,6 @@ export const ContactCTA: React.FC = () => {
                 </select>
               </div>
 
-              {/* Message */}
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-white/80 mb-2">
                   Tell Us About Your Project
@@ -189,14 +163,13 @@ export const ContactCTA: React.FC = () => {
                   placeholder="Goals, timeline, vision, or any challenges..."
                   value={formData.message}
                   onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                  className="w-full px-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFD23F] focus:border-transparent transition-all text-sm resize-none"
+                  className="w-full px-4 py-3 rounded-2xl bg-white/15 border border-white/25 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-[#FFD23F] text-sm resize-none"
                 />
               </div>
 
-              {/* Submit Button */}
               <button
                 type="submit"
-                className="w-full py-4 rounded-full font-extrabold text-base bg-white text-[#14102A] hover:bg-[#FAF7FE] shadow-lg hover:shadow-xl hover:-translate-y-0.5 active:translate-y-0 transition-all flex items-center justify-center gap-2"
+                className="w-full py-4 rounded-full font-extrabold text-base bg-white text-[#14102A] hover:bg-[#FAF7FE] shadow-lg transition-transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
               >
                 <span>Send to Both Founders</span>
                 <Send size={18} className="text-[#FF6B4A]" />

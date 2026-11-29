@@ -7,13 +7,27 @@
     <meta name="description" content="Wonderpop is a digital agency for web, app, branding and marketing. We design, build and market digital experiences that make people stop scrolling." />
     <meta name="theme-color" content="#14102A" />
     <meta name="google-site-verification" content="o8LbTzj-6E2CAMka2LJqOje0_p3dEdqBVHvhVdQXZtY" />
-    
+
+    <!-- Prevent theme flash before first paint -->
+    <script>
+      (function () {
+        try {
+          var saved = localStorage.getItem('wonderpop_theme');
+          if (saved === 'light') {
+            document.documentElement.classList.remove('dark');
+          } else {
+            document.documentElement.classList.add('dark');
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Open Graph / Meta -->
     <meta property="og:type" content="website" />
     <meta property="og:title" content="Wonderpop – Where brands become wonders" />
     <meta property="og:description" content="Technology, design and marketing under one roof. A global-standard digital studio for ambitious brands." />
     <meta property="og:image" content="/wonderpop-icon.jpg" />
-    
+
     <!-- Favicon -->
     <link rel="icon" type="image/jpeg" href="/wonderpop-icon.jpg" />
     <link rel="apple-touch-icon" href="/wonderpop-icon.jpg" />
@@ -23,7 +37,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
   </head>
-  <body class="bg-[#FAF7FE] dark:bg-[#0D0924] text-[#14102A] dark:text-[#F3F0FF] font-sora antialiased selection:bg-[#FF6B4A] selection:text-white overflow-x-hidden min-h-screen">
+  <body class="bg-[#FAF7FE] dark:bg-[#0D0924] text-[#14102A] dark:text-[#F3F0FF] font-sora antialiased selection:bg-[#FF6B4A] selection:text-white overflow-x-clip min-h-screen">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

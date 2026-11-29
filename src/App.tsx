@@ -1,5 +1,6 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { ThemeProvider } from './hooks/useTheme';
+import { QualityProvider } from './hooks/useQuality';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { IntroLoader } from './components/IntroLoader';
 import { Navbar } from './components/Navbar';
@@ -7,33 +8,53 @@ import { Hero } from './components/Hero';
 import { Marquee } from './components/Marquee';
 import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
-import { StatsSection } from './components/StatsSection';
-import { FoundersSection } from './components/FoundersSection';
-import { ContactCTA } from './components/ContactCTA';
-import { Footer } from './components/Footer';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { sceneBridge } from './components/canvas/sceneBridge';
+
+const Ambient3DCanvas = lazy(() =>
+  import('./components/canvas/Ambient3DCanvas').then((m) => ({ default: m.Ambient3DCanvas }))
+);
+const StatsSection = lazy(() =>
+  import('./components/StatsSection').then((m) => ({ default: m.StatsSection }))
+);
+const FoundersSection = lazy(() =>
+  import('./components/FoundersSection').then((m) => ({ default: m.FoundersSection }))
+);
+const ContactCTA = lazy(() =>
+  import('./components/ContactCTA').then((m) => ({ default: m.ContactCTA }))
+);
+const Footer = lazy(() =>
+  import('./components/Footer').then((m) => ({ default: m.Footer }))
+);
 
 export const AppContent: React.FC = () => {
   const [introFinished, setIntroFinished] = useState(false);
   const initialHashRef = useRef<string>('');
 
-  // 1. Capture initial hash (if any) and clear it from URL so the browser does NOT jump before intro
   useEffect(() => {
     if (window.location.hash) {
       initialHashRef.current = window.location.hash;
       try {
         history.replaceState(null, '', window.location.pathname + window.location.search);
-      } catch (e) {
-        // Fallback
+      } catch {
+        // Ignore
       }
     }
   }, []);
 
-  // 2. Initialize Lenis + GSAP synchronization (locked until intro completes)
+  useEffect(() => {
+    const onPointerMove = (e: PointerEvent) => {
+      sceneBridge.pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+      sceneBridge.pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    return () => window.removeEventListener('pointermove', onPointerMove);
+  }, []);
+
   const lenisRef = useSmoothScroll(!introFinished);
 
-  // 3. When intro finishes, unlock and handle delayed hash navigation
   const handleIntroComplete = () => {
     setIntroFinished(true);
 
@@ -48,56 +69,54 @@ export const AppContent: React.FC = () => {
             el.scrollIntoView({ behavior: 'smooth' });
           }
         }
-      }, 400);
+      }, 350);
     }
   };
 
   return (
-    <div className="relative min-h-screen bg-[#FAF7FE] dark:bg-[#0D0924] text-[#14102A] dark:text-[#F3F0FF] transition-colors duration-400">
-      {/* Intro Overlay (Topmost z-index, fully opaque, plays first) */}
+    <div className="relative min-h-screen bg-[#FAF7FE] dark:bg-[#0D0924] text-[#14102A] dark:text-[#F3F0FF] transition-colors duration-300 overflow-x-clip">
       <IntroLoader onComplete={handleIntroComplete} />
 
-      {/* Website underneath is hidden until intro completes so nothing overlaps or bleeds */}
       <div
-        className={`w-full transition-opacity duration-500 ${
+        className={`relative w-full transition-opacity duration-500 ${
           introFinished ? 'opacity-100' : 'opacity-0 pointer-events-none'
         }`}
-        style={{
-          visibility: introFinished ? 'visible' : 'hidden',
-        }}
+        style={{ visibility: introFinished ? 'visible' : 'hidden' }}
       >
-        {/* Top Scroll Progress Indicator */}
         <ScrollProgressBar />
-
-        {/* Luxury Custom Cursor (Desktop only) */}
         <CustomCursor />
-
-        {/* Sticky Header Navbar */}
         <Navbar />
 
-        {/* Section 2: Hero (animations only start when introFinished is true) */}
-        <Hero introFinished={introFinished} />
+        <main>
+          {/* Hero + Philosophy Wrapper with its OWN Ambient 3D Canvas behind text (stops before Services) */}
+          <div className="relative">
+            <div className="absolute inset-0 pointer-events-none z-0">
+              <Suspense fallback={null}>
+                <Ambient3DCanvas />
+              </Suspense>
+            </div>
 
-        {/* Section 3: Infinite Marquee */}
-        <Marquee />
+            <div className="relative z-10">
+              <Hero introFinished={introFinished} />
+              <Marquee />
+              <AboutSection />
+            </div>
+          </div>
 
-        {/* Section 4: About Statement with word-by-word scroll lighting */}
-        <AboutSection />
+          {/* Services Section: Solid section background, own 3D canvas inside sticky stage */}
+          <ServicesSection />
 
-        {/* Section 5: Pinned Sticky Services with Upgraded 3D Models */}
-        <ServicesSection />
+          {/* Subsequent Sections: normal flow after Services */}
+          <Suspense fallback={<div className="min-h-[400px]" />}>
+            <StatsSection />
+            <FoundersSection />
+            <ContactCTA />
+          </Suspense>
+        </main>
 
-        {/* Section 6: Why Wonderpop / Global Standard Stats */}
-        <StatsSection />
-
-        {/* Section 7: Meet the Founders with Cartoon Avatars & Floating Physics */}
-        <FoundersSection />
-
-        {/* Section 8: Big Gradient Contact CTA & Direct Inquiries */}
-        <ContactCTA />
-
-        {/* Section 9: Footer with Official Wordmark & Socials */}
-        <Footer />
+        <Suspense fallback={null}>
+          <Footer />
+        </Suspense>
       </div>
     </div>
   );
@@ -106,7 +125,9 @@ export const AppContent: React.FC = () => {
 export const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <AppContent />
+      <QualityProvider>
+        <AppContent />
+      </QualityProvider>
     </ThemeProvider>
   );
 };
