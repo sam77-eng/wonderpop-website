@@ -8,7 +8,7 @@ export const CustomCursor: React.FC = () => {
   const [hovered, setHovered] = useState(false);
   const [visible, setVisible] = useState(false);
 
-  const disabled = isTouch || quality === 'low';
+  const disabled = isTouch || quality === 'low' || quality === 'lite';
 
   useEffect(() => {
     if (disabled) return;

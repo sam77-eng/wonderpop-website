@@ -22,7 +22,7 @@ export const MagneticButton: React.FC<MagneticButtonProps> = ({
   const btnRef = useRef<HTMLAnchorElement & HTMLButtonElement>(null);
   const [pos, setPos] = useState({ x: 0, y: 0 });
 
-  const disabled = isTouch || quality === 'low';
+  const disabled = isTouch || quality === 'low' || quality === 'lite';
 
   const handleMouseMove = (e: React.MouseEvent) => {
     if (disabled || !btnRef.current) return;

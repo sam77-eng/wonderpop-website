@@ -2,11 +2,16 @@ import { useEffect, useRef } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { useQuality } from './useQuality';
 
 gsap.registerPlugin(ScrollTrigger);
 
 export const useSmoothScroll = (isLocked: boolean = true) => {
   const lenisRef = useRef<Lenis | null>(null);
+  const { quality, isTouch } = useQuality();
+
+  // Disable Lenis on touch devices or on LOW/LITE tiers (use native scroll)
+  const useLenis = !isTouch && quality !== 'low' && quality !== 'lite';
 
   useEffect(() => {
     if ('scrollRestoration' in history) {
@@ -15,7 +20,10 @@ export const useSmoothScroll = (isLocked: boolean = true) => {
     window.scrollTo(0, 0);
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (prefersReducedMotion) return;
+    if (prefersReducedMotion || !useLenis) {
+      lenisRef.current = null;
+      return;
+    }
 
     const lenis = new Lenis({
       duration: 1.15,
@@ -24,7 +32,6 @@ export const useSmoothScroll = (isLocked: boolean = true) => {
       gestureOrientation: 'vertical',
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 1.6,
     });
 
     lenisRef.current = lenis;
@@ -49,11 +56,19 @@ export const useSmoothScroll = (isLocked: boolean = true) => {
       lenisRef.current = null;
       document.body.classList.remove('lock-scroll');
     };
-  }, []);
+  }, [useLenis]);
 
   useEffect(() => {
     const lenis = lenisRef.current;
-    if (!lenis) return;
+    if (!lenis) {
+      if (isLocked) {
+        document.body.classList.add('lock-scroll');
+      } else {
+        document.body.classList.remove('lock-scroll');
+        ScrollTrigger.refresh();
+      }
+      return;
+    }
 
     if (isLocked) {
       lenis.stop();

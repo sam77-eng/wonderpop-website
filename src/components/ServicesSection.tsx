@@ -1,14 +1,23 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useEffect, useRef, useState, useCallback, Suspense, lazy } from 'react';
 import { SERVICES_DATA } from '../data/wonderpopData';
 import { ArrowRight, ChevronLeft, ChevronRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Service3DCanvas } from './canvas/Service3DCanvas';
+import { useQuality } from '../hooks/useQuality';
+import { ServicesLiteStage } from './ServicesLiteStage';
+
+const Service3DCanvas = lazy(() =>
+  import('./canvas/Service3DCanvas').then((m) => ({ default: m.Service3DCanvas }))
+);
 
 gsap.registerPlugin(ScrollTrigger);
 
-export const ServicesSection: React.FC = () => {
+interface ServicesSectionProps {
+  onVisibilityChange?: (visible: boolean) => void;
+}
+
+export const ServicesSection: React.FC<ServicesSectionProps> = ({ onVisibilityChange }) => {
+  const { quality } = useQuality();
   const sectionRef = useRef<HTMLDivElement>(null);
   const progressBarRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -18,6 +27,10 @@ export const ServicesSection: React.FC = () => {
   const targetIndexRef = useRef(0);
   const isTransitioningRef = useRef(false);
   const transitionTimerRef = useRef<NodeJS.Timeout | number>(0);
+
+  // Cached layout measurements (refreshed only on debounced width resize, never inside scroll)
+  const metricsRef = useRef({ top: 0, dist: 1, lastWidth: 0 });
+  const touchStartX = useRef<number | null>(null);
 
   const totalServices = SERVICES_DATA.length;
 
@@ -35,7 +48,7 @@ export const ServicesSection: React.FC = () => {
 
     transitionTimerRef.current = setTimeout(() => {
       advanceStep();
-    }, 280);
+    }, 220);
   }, []);
 
   const setTargetIndex = useCallback(
@@ -50,15 +63,10 @@ export const ServicesSection: React.FC = () => {
 
   const scrollToService = useCallback(
     (index: number) => {
-      const section = sectionRef.current;
-      if (!section) return;
-      const rect = section.getBoundingClientRect();
-      const scrollTop = window.scrollY || document.documentElement.scrollTop;
-      const sectionStart = rect.top + scrollTop;
-      const totalDist = rect.height - window.innerHeight;
-      if (totalDist <= 0) return;
+      const { top, dist } = metricsRef.current;
+      if (dist <= 0) return;
 
-      const targetScroll = sectionStart + (index / (totalServices - 1)) * totalDist;
+      const targetScroll = top + (index / (totalServices - 1)) * dist;
       setTargetIndex(index);
 
       window.scrollTo({
@@ -73,14 +81,39 @@ export const ServicesSection: React.FC = () => {
     const section = sectionRef.current;
     if (!section) return;
 
+    const measure = () => {
+      const rect = section.getBoundingClientRect();
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      metricsRef.current = {
+        top: rect.top + scrollTop,
+        dist: Math.max(1, rect.height - window.innerHeight),
+        lastWidth: window.innerWidth,
+      };
+    };
+    measure();
+
+    let resizeTimer: NodeJS.Timeout | number = 0;
+    const onResize = () => {
+      // On mobile ignore height-only resize events caused by browser address bar
+      if (window.innerWidth === metricsRef.current.lastWidth) return;
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => {
+        measure();
+        ScrollTrigger.refresh();
+      }, 150);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
     const onProgress = (prog: number) => {
       const clamped = Math.max(0, Math.min(1, prog));
       if (progressBarRef.current) {
-        progressBarRef.current.style.width = `${clamped * 100}%`;
+        progressBarRef.current.style.transform = `scaleX(${clamped})`;
       }
       const rawTarget = Math.round(clamped * (totalServices - 1));
       const target = Math.min(totalServices - 1, Math.max(0, rawTarget));
-      setTargetIndex(target);
+      if (target !== targetIndexRef.current) {
+        setTargetIndex(target);
+      }
     };
 
     const st = ScrollTrigger.create({
@@ -92,30 +125,38 @@ export const ServicesSection: React.FC = () => {
 
     const visObserver = new IntersectionObserver(
       (entries) => {
-        setIsSectionVisible(entries[0].isIntersecting);
+        const vis = entries[0].isIntersecting;
+        setIsSectionVisible(vis);
+        onVisibilityChange?.(vis);
       },
       { threshold: 0.01 }
     );
     visObserver.observe(section);
 
+    // Zero layout reads inside scroll handler (uses cached metricsRef)
+    let rafId = 0;
     const handleScroll = () => {
-      const rect = section.getBoundingClientRect();
-      const totalDist = rect.height - window.innerHeight;
-      if (totalDist <= 0) return;
-      const prog = -rect.top / totalDist;
-      onProgress(prog);
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = 0;
+        const { top, dist } = metricsRef.current;
+        const scrollTop = window.scrollY || document.documentElement.scrollTop;
+        onProgress((scrollTop - top) / dist);
+      });
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
 
     return () => {
       st.kill();
       visObserver.disconnect();
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('scroll', handleScroll);
+      if (rafId) cancelAnimationFrame(rafId);
+      clearTimeout(resizeTimer);
       clearTimeout(transitionTimerRef.current);
     };
-  }, [totalServices, setTargetIndex]);
+  }, [totalServices, setTargetIndex, onVisibilityChange]);
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
@@ -125,6 +166,20 @@ export const ServicesSection: React.FC = () => {
       e.preventDefault();
       scrollToService(Math.max(0, activeIndex - 1));
     }
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null) return;
+    const diff = touchStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 45) {
+      if (diff > 0) scrollToService(Math.min(totalServices - 1, activeIndex + 1));
+      else scrollToService(Math.max(0, activeIndex - 1));
+    }
+    touchStartX.current = null;
   };
 
   const activeService = SERVICES_DATA[activeIndex] || SERVICES_DATA[0];
@@ -138,25 +193,17 @@ export const ServicesSection: React.FC = () => {
       ref={sectionRef}
       tabIndex={0}
       onKeyDown={handleKeyDown}
-      style={{ height: `calc(100vh + ${totalServices * 60}vh)` }}
+      onTouchStart={handleTouchStart}
+      onTouchEnd={handleTouchEnd}
+      style={{ height: `calc(100svh + ${totalServices * 60}svh)` }}
       className="relative z-20 bg-[#14102A] bg-radial-navy text-white focus:outline-none"
     >
-      {/* ONE Sticky Stage inside normal page flow (no position: fixed, no overflow: hidden on ancestors) */}
-      <div className="sticky top-0 h-[100vh] w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 overflow-x-clip">
-        {/* Ambient colored backdrop radial orbs inside the sticky stage */}
-        <div
-          className="absolute -top-32 right-0 w-[480px] h-[480px] rounded-full blur-[140px] pointer-events-none transition-colors duration-700 opacity-30"
-          style={{ backgroundColor: activeService.color }}
-        />
-        <div
-          className="absolute -bottom-32 left-0 w-[440px] h-[440px] rounded-full blur-[140px] pointer-events-none transition-colors duration-700 opacity-20"
-          style={{ backgroundColor: activeService.accentColor }}
-        />
-
+      {/* ONE Sticky Stage inside normal page flow */}
+      <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 overflow-x-clip">
         {/* Section Header Bar */}
         <div className="relative z-20 px-6 sm:px-12 flex items-center justify-between flex-shrink-0">
           <div className="flex items-center gap-2.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B4A] animate-ping" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#FF6B4A]" />
             <span className="text-xs sm:text-sm font-bold uppercase tracking-[0.28em] text-[#FF9D85]">
               {activeService.category}
             </span>
@@ -167,7 +214,7 @@ export const ServicesSection: React.FC = () => {
               type="button"
               onClick={() => scrollToService(Math.max(0, activeIndex - 1))}
               disabled={activeIndex === 0}
-              className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors"
               aria-label="Previous service"
             >
               <ChevronLeft size={16} />
@@ -180,7 +227,7 @@ export const ServicesSection: React.FC = () => {
               type="button"
               onClick={() => scrollToService(Math.min(totalServices - 1, activeIndex + 1))}
               disabled={activeIndex === totalServices - 1}
-              className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors"
+              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full border border-white/20 flex items-center justify-center hover:bg-white/10 disabled:opacity-30 disabled:pointer-events-none transition-colors"
               aria-label="Next service"
             >
               <ChevronRight size={16} />
@@ -188,104 +235,120 @@ export const ServicesSection: React.FC = () => {
           </div>
         </div>
 
-        {/* Center Grid: Text on Left (bottom on mobile), Own 3D Canvas on Right (top on mobile) */}
+        {/* Center Grid: Text Left (Desktop) / Bottom (Mobile), 3D Right (Desktop) / Top (Mobile) */}
         <div className="relative z-10 flex-1 grid grid-cols-1 lg:grid-cols-12 items-center px-6 sm:px-12 lg:px-16 gap-4 sm:gap-8 my-auto">
-          {/* Left Column: Text Content */}
           <div className="lg:col-span-6 flex flex-col justify-start order-2 lg:order-1 max-w-xl">
-            <div className="relative overflow-hidden w-full min-h-[270px] sm:min-h-[320px] lg:min-h-[350px] flex flex-col justify-start items-start">
-              <AnimatePresence mode="popLayout" initial={false}>
-                <motion.div
-                  key={activeService.id}
-                  initial={{ opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -18 }}
-                  transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-                  className="space-y-3 sm:space-y-4 w-full"
-                >
-                  <div className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-white/10 text-white/90 border border-white/15">
-                    Service {activeService.number}
-                  </div>
+            <div className="relative overflow-hidden w-full min-h-[260px] sm:min-h-[310px] lg:min-h-[340px] flex flex-col justify-start items-start">
+              <div
+                key={activeService.id}
+                className="space-y-3 sm:space-y-4 w-full animate-service-text"
+              >
+                <div className="inline-block px-3.5 py-1 rounded-full text-xs font-bold uppercase tracking-widest bg-white/10 text-white/90 border border-white/15">
+                  Service {activeService.number}
+                </div>
 
-                  <h3 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
-                    {activeService.title}
-                  </h3>
+                <h3 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-white leading-[1.1]">
+                  {activeService.title}
+                </h3>
 
-                  <p className="text-sm sm:text-lg text-[#C9C3E8] font-normal leading-relaxed">
-                    {activeService.shortDesc}
-                  </p>
+                <p className="text-sm sm:text-lg text-[#C9C3E8] font-normal leading-relaxed">
+                  {activeService.shortDesc}
+                </p>
 
-                  <p className="text-xs sm:text-sm text-[#A49FC0] leading-relaxed hidden sm:block">
-                    {activeService.fullDesc}
-                  </p>
+                <p className="text-xs sm:text-sm text-[#A49FC0] leading-relaxed hidden sm:block">
+                  {activeService.fullDesc}
+                </p>
 
-                  <div className="flex flex-wrap gap-2 pt-1">
-                    {activeService.tags.map((tag, tIdx) => (
-                      <span
-                        key={tIdx}
-                        className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/90"
-                      >
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="pt-2">
-                    <a
-                      href={whatsappUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#FF6B4A] hover:text-[#ff896f] transition-colors group"
+                <div className="flex flex-wrap gap-2 pt-1">
+                  {activeService.tags.map((tag, tIdx) => (
+                    <span
+                      key={tIdx}
+                      className="text-xs font-medium px-2.5 py-0.5 rounded-full bg-white/5 border border-white/10 text-white/90"
                     >
-                      <span>Explore this service</span>
-                      <ArrowRight
-                        size={17}
-                        className="group-hover:translate-x-1 transition-transform"
-                      />
-                    </a>
-                  </div>
-                </motion.div>
-              </AnimatePresence>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+
+                <div className="pt-2">
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-sm sm:text-base font-bold text-[#FF6B4A] hover:text-[#ff896f] transition-colors group"
+                  >
+                    <span>Explore this service</span>
+                    <ArrowRight size={17} className="group-hover:translate-x-1 transition-transform" />
+                  </a>
+                </div>
+              </div>
             </div>
           </div>
 
-          {/* Right Column (Desktop) / Top Half (Mobile): Dedicated Services 3D Canvas */}
-          <div className="lg:col-span-6 relative order-1 lg:order-2 h-[38vh] sm:h-[42vh] lg:h-[60vh] w-full">
+          {/* Right Column (Desktop) / Top Half (Mobile): Dedicated 3D Canvas OR Lite CSS Fallback */}
+          <div className="lg:col-span-6 relative order-1 lg:order-2 h-[36vh] sm:h-[42vh] lg:h-[60vh] w-full">
             <div className="absolute inset-0">
-              <Service3DCanvas
-                activeIndex={activeIndex}
-                isSectionVisible={isSectionVisible}
-              />
+              {quality === 'lite' ? (
+                <ServicesLiteStage service={activeService} />
+              ) : (
+                <Suspense fallback={<ServicesLiteStage service={activeService} />}>
+                  <Service3DCanvas
+                    activeIndex={activeIndex}
+                    isSectionVisible={isSectionVisible}
+                  />
+                </Suspense>
+              )}
             </div>
           </div>
         </div>
 
-        {/* Bottom Navigation & Continuous Scrub Bar */}
+        {/* Bottom Navigation & GPU Transform-Only Progress Bar */}
         <div className="relative z-20 px-6 sm:px-12 flex flex-col gap-2.5 flex-shrink-0">
-          <div className="flex items-center justify-center gap-1.5 sm:gap-2 overflow-x-auto py-1">
+          <div className="flex items-center justify-center gap-1 sm:gap-2 overflow-x-auto py-1">
             {SERVICES_DATA.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => scrollToService(idx)}
                 aria-label={`Jump to ${s.title}`}
-                className={`transition-all duration-300 rounded-full ${
-                  idx === activeIndex
-                    ? 'w-7 sm:w-8 h-2 sm:h-2.5 bg-[#FF6B4A]'
-                    : 'w-2 sm:w-2.5 h-2 sm:h-2.5 bg-white/20 hover:bg-white/50'
-                }`}
-              />
+                className="p-1.5 flex items-center justify-center"
+              >
+                <span
+                  className={`block transition-all duration-300 rounded-full ${
+                    idx === activeIndex
+                      ? 'w-7 sm:w-8 h-2 sm:h-2.5 bg-[#FF6B4A]'
+                      : 'w-2 sm:w-2.5 h-2 sm:h-2.5 bg-white/20 hover:bg-white/50'
+                  }`}
+                />
+              </button>
             ))}
           </div>
 
           <div className="w-full h-1 sm:h-1.5 bg-white/10 rounded-full overflow-hidden">
             <div
               ref={progressBarRef}
-              className="h-full bg-gradient-to-r from-[#7C5CFF] via-[#FF6B4A] to-[#FFD23F] transition-all duration-75 ease-out"
-              style={{ width: '0%' }}
+              className="h-full w-full origin-left bg-gradient-to-r from-[#7C5CFF] via-[#FF6B4A] to-[#FFD23F]"
+              style={{ transform: 'scaleX(0)' }}
             />
           </div>
         </div>
       </div>
+
+      <style>{`
+        @keyframes serviceTextIn {
+          0% {
+            opacity: 0;
+            transform: translate3d(0, 14px, 0);
+          }
+          100% {
+            opacity: 1;
+            transform: translate3d(0, 0, 0);
+          }
+        }
+        .animate-service-text {
+          animation: serviceTextIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+      `}</style>
     </section>
   );
 };

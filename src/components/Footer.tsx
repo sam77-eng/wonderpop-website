@@ -15,7 +15,9 @@ export const Footer: React.FC = () => {
   const labelMap = {
     auto: `Auto (${quality})`,
     high: 'High',
+    medium: 'Medium',
     low: 'Low',
+    lite: 'Lite',
   };
 
   return (

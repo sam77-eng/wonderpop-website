@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, Suspense, lazy } from 'react';
 import { ThemeProvider } from './hooks/useTheme';
-import { QualityProvider } from './hooks/useQuality';
+import { QualityProvider, useQuality } from './hooks/useQuality';
 import { useSmoothScroll } from './hooks/useSmoothScroll';
 import { IntroLoader } from './components/IntroLoader';
 import { Navbar } from './components/Navbar';
@@ -10,6 +10,7 @@ import { AboutSection } from './components/AboutSection';
 import { ServicesSection } from './components/ServicesSection';
 import { CustomCursor } from './components/CustomCursor';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
+import { DebugOverlay } from './components/DebugOverlay';
 import { sceneBridge } from './components/canvas/sceneBridge';
 
 const Ambient3DCanvas = lazy(() =>
@@ -29,7 +30,9 @@ const Footer = lazy(() =>
 );
 
 export const AppContent: React.FC = () => {
+  const { quality } = useQuality();
   const [introFinished, setIntroFinished] = useState(false);
+  const [servicesVisible, setServicesVisible] = useState(false);
   const initialHashRef = useRef<string>('');
 
   useEffect(() => {
@@ -76,6 +79,7 @@ export const AppContent: React.FC = () => {
   return (
     <div className="relative min-h-screen bg-[#FAF7FE] dark:bg-[#0D0924] text-[#14102A] dark:text-[#F3F0FF] transition-colors duration-300 overflow-x-clip">
       <IntroLoader onComplete={handleIntroComplete} />
+      <DebugOverlay />
 
       <div
         className={`relative w-full transition-opacity duration-500 ${
@@ -88,12 +92,14 @@ export const AppContent: React.FC = () => {
         <Navbar />
 
         <main>
-          {/* Hero + Philosophy Wrapper with its OWN Ambient 3D Canvas behind text (stops before Services) */}
+          {/* Hero + Philosophy Wrapper with Ambient 3D Canvas loaded after intro */}
           <div className="relative">
             <div className="absolute inset-0 pointer-events-none z-0">
-              <Suspense fallback={null}>
-                <Ambient3DCanvas />
-              </Suspense>
+              {introFinished && quality !== 'lite' && (
+                <Suspense fallback={null}>
+                  <Ambient3DCanvas pausedByServices={servicesVisible} />
+                </Suspense>
+              )}
             </div>
 
             <div className="relative z-10">
@@ -103,20 +109,24 @@ export const AppContent: React.FC = () => {
             </div>
           </div>
 
-          {/* Services Section: Solid section background, own 3D canvas inside sticky stage */}
-          <ServicesSection />
+          {/* Services Section: Solid background, own lazy 3D canvas or Lite CSS fallback */}
+          <ServicesSection onVisibilityChange={setServicesVisible} />
 
-          {/* Subsequent Sections: normal flow after Services */}
-          <Suspense fallback={<div className="min-h-[400px]" />}>
-            <StatsSection />
-            <FoundersSection />
-            <ContactCTA />
-          </Suspense>
+          {/* Below-the-fold sections with content-visibility containment */}
+          <div className="below-fold-section">
+            <Suspense fallback={<div className="min-h-[400px]" />}>
+              <StatsSection />
+              <FoundersSection />
+              <ContactCTA />
+            </Suspense>
+          </div>
         </main>
 
-        <Suspense fallback={null}>
-          <Footer />
-        </Suspense>
+        <div className="below-fold-section">
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
+        </div>
       </div>
     </div>
   );

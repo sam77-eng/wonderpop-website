@@ -22,7 +22,7 @@ export const TiltCard: React.FC<TiltCardProps> = ({
     hovered: false,
   });
 
-  const disabled = isTouch || quality === 'low';
+  const disabled = isTouch || quality === 'low' || quality === 'lite';
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (disabled || !cardRef.current) return;

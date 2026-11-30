@@ -7,9 +7,11 @@ import { sceneBridge } from './sceneBridge';
 
 const BRAND_COLORS = ['#4B2DB8', '#FF6B4A', '#2EC4B6', '#FFD23F', '#FF9BD0', '#7C5CFF'];
 
-export const Ambient3DCanvas: React.FC = () => {
+export const Ambient3DCanvas: React.FC<{ pausedByServices?: boolean }> = ({
+  pausedByServices = false,
+}) => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const { quality, stepDown, isTouch } = useQuality();
+  const { quality, dpr, stepDown, isTouch } = useQuality();
   const [isVisible, setIsVisible] = useState(true);
   const [tabVisible, setTabVisible] = useState(true);
 
@@ -30,72 +32,74 @@ export const Ambient3DCanvas: React.FC = () => {
     return () => obs.disconnect();
   }, []);
 
-  const dpr: [number, number] =
-    quality === 'high' ? [1, 1.5] : quality === 'medium' ? [1, 1] : [0.75, 1];
+  // LITE tier uses zero WebGL
+  if (quality === 'lite') return null;
+
+  const active = tabVisible && isVisible && !pausedByServices;
 
   return (
     <div
       ref={containerRef}
-      className="sticky top-0 h-[100vh] w-full pointer-events-none z-0 select-none"
+      className="sticky top-0 h-[100svh] w-full pointer-events-none z-0 select-none"
       aria-hidden="true"
     >
       <Canvas
         camera={{ position: [0, 0, 9.5], fov: 45 }}
         dpr={dpr}
-        frameloop={!tabVisible || !isVisible ? 'never' : quality === 'low' ? 'demand' : 'always'}
+        frameloop={!active ? 'never' : 'demand'}
         gl={{
           antialias: quality === 'high',
           alpha: true,
           powerPreference: 'high-performance',
         }}
       >
-        <PerformanceMonitor bounds={() => [45, 60]} onDecline={() => stepDown()} />
-        <AmbientSceneContents quality={quality} isTouch={isTouch} />
+        <PerformanceMonitor bounds={() => [50, 60]} onDecline={() => stepDown()} />
+        <AmbientSceneContents quality={quality} isTouch={isTouch} active={active} />
       </Canvas>
     </div>
   );
 };
 
-const AmbientSceneContents: React.FC<{ quality: QualityTier; isTouch: boolean }> = ({
-  quality,
-  isTouch,
-}) => {
+const AmbientSceneContents: React.FC<{
+  quality: QualityTier;
+  isTouch: boolean;
+  active: boolean;
+}> = ({ quality, isTouch, active }) => {
   const { size, invalidate } = useThree();
+  const isHigh = quality === 'high';
   const isLow = quality === 'low';
   const isMobile = size.width < 768;
 
   useEffect(() => {
-    if (!isLow) return;
-    const trigger = () => invalidate();
-    window.addEventListener('pointermove', trigger, { passive: true });
-    window.addEventListener('scroll', trigger, { passive: true });
-    return () => {
-      window.removeEventListener('pointermove', trigger);
-      window.removeEventListener('scroll', trigger);
+    if (!active) return;
+    let rafId = 0;
+    const tick = () => {
+      invalidate();
+      rafId = requestAnimationFrame(tick);
     };
-  }, [isLow, invalidate]);
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [active, invalidate]);
 
   useFrame((state, delta) => {
-    const targetX = isTouch ? 0 : sceneBridge.pointerX * 0.22;
-    const targetY = isTouch ? 0 : -sceneBridge.pointerY * 0.14;
+    const targetX = isTouch || isLow ? 0 : sceneBridge.pointerX * 0.2;
+    const targetY = isTouch || isLow ? 0 : -sceneBridge.pointerY * 0.14;
     state.camera.position.x = THREE.MathUtils.damp(state.camera.position.x, targetX, 4, delta);
     state.camera.position.y = THREE.MathUtils.damp(state.camera.position.y, targetY, 4, delta);
     state.camera.lookAt(0, 0, 0);
   });
 
+  const particleCount = isHigh ? 90 : quality === 'medium' ? 40 : 0;
+
   return (
     <>
       <ambientLight intensity={isLow ? 1.1 : 0.85} />
       <directionalLight position={[4, 6, 6]} intensity={1.3} />
-      {!isLow && (
-        <>
-          <directionalLight position={[-5, 3, 4]} color="#FF6B4A" intensity={1.5} />
-          <Environment preset="city" />
-        </>
-      )}
+      <directionalLight position={[-5, 3, 4]} color="#FF6B4A" intensity={1.4} />
+      {isHigh && <Environment preset="city" />}
 
       <MarginShapes quality={quality} isMobile={isMobile} />
-      {!isLow && <AmbientDust count={quality === 'high' ? 75 : 35} />}
+      {particleCount > 0 && <AmbientPoints count={particleCount} />}
     </>
   );
 };
@@ -105,27 +109,22 @@ const MarginShapes: React.FC<{ quality: QualityTier; isMobile: boolean }> = ({
   isMobile,
 }) => {
   const groupRefs = useRef<(THREE.Mesh | null)[]>([]);
-  const count = quality === 'low' ? (isMobile ? 4 : 6) : isMobile ? 6 : 10;
+  const isHigh = quality === 'high';
+  const isLow = quality === 'low';
+  const count = isLow ? (isMobile ? 4 : 6) : isMobile ? 6 : 10;
 
   const { geometries, materials, seeds } = useMemo(() => {
     const geos = [
-      new THREE.IcosahedronGeometry(0.42, 0),
-      new THREE.TorusGeometry(0.36, 0.12, 12, 24),
-      new THREE.OctahedronGeometry(0.4, 0),
-      new THREE.TorusKnotGeometry(0.3, 0.09, 36, 10),
-      new THREE.SphereGeometry(0.3, 16, 16),
+      new THREE.IcosahedronGeometry(0.4, 0),
+      new THREE.TorusGeometry(0.35, 0.11, 10, 18),
+      new THREE.OctahedronGeometry(0.38, 0),
+      new THREE.TorusKnotGeometry(0.28, 0.08, 24, 8),
+      new THREE.SphereGeometry(0.28, 12, 12),
     ];
 
     const mats = BRAND_COLORS.map((c) =>
-      quality === 'low'
-        ? new THREE.MeshStandardMaterial({
-            color: c,
-            roughness: 0.4,
-            metalness: 0.2,
-            transparent: true,
-            opacity: 0.5,
-          })
-        : new THREE.MeshPhysicalMaterial({
+      isHigh
+        ? new THREE.MeshPhysicalMaterial({
             color: c,
             roughness: 0.22,
             metalness: 0.45,
@@ -133,18 +132,26 @@ const MarginShapes: React.FC<{ quality: QualityTier; isMobile: boolean }> = ({
             transparent: true,
             opacity: 0.52,
           })
+        : new THREE.MeshStandardMaterial({
+            color: c,
+            roughness: 0.4,
+            metalness: 0.25,
+            flatShading: isLow,
+            transparent: true,
+            opacity: 0.5,
+          })
     );
 
     const s = Array.from({ length: 10 }, (_, i) => ({
       side: i % 2 === 0 ? -1 : 1,
-      marginX: (i % 2 === 0 ? -1 : 1) * (4.5 + (i % 3) * 0.85),
+      marginX: (i % 2 === 0 ? -1 : 1) * (5.2 + (i % 3) * 0.7),
       marginY: ((i % 5) - 2) * 1.25,
       speed: 0.35 + (i % 4) * 0.12,
-      scale: 0.55 + (i % 3) * 0.16,
+      scale: 0.5 + (i % 3) * 0.14,
     }));
 
     return { geometries: geos, materials: mats, seeds: s };
-  }, [quality]);
+  }, [isHigh, isLow]);
 
   useEffect(() => {
     return () => {
@@ -160,11 +167,11 @@ const MarginShapes: React.FC<{ quality: QualityTier; isMobile: boolean }> = ({
       if (!mesh) continue;
       const seed = seeds[i];
 
-      const targetX = isMobile ? seed.side * 2.35 : seed.marginX;
-      const targetY = seed.marginY + Math.sin(t * seed.speed + i) * 0.32;
+      const targetX = isMobile ? seed.side * 2.6 : seed.marginX;
+      const targetY = seed.marginY + Math.sin(t * seed.speed + i) * 0.3;
       mesh.position.x = THREE.MathUtils.damp(mesh.position.x, targetX, 5, delta);
       mesh.position.y = THREE.MathUtils.damp(mesh.position.y, targetY, 5, delta);
-      mesh.position.z = -1.6 - (i % 3) * 0.6;
+      mesh.position.z = -2.2 - (i % 3) * 0.6;
       mesh.rotation.x += delta * seed.speed * 0.55;
       mesh.rotation.y += delta * seed.speed * 0.75;
       mesh.scale.setScalar(seed.scale);
@@ -185,45 +192,31 @@ const MarginShapes: React.FC<{ quality: QualityTier; isMobile: boolean }> = ({
   );
 };
 
-const AmbientDust: React.FC<{ count: number }> = ({ count }) => {
-  const meshRef = useRef<THREE.InstancedMesh>(null);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
+const AmbientPoints: React.FC<{ count: number }> = ({ count }) => {
+  const pointsRef = useRef<THREE.Points>(null);
 
-  const particles = useMemo(
-    () =>
-      Array.from({ length: count }, (_, i) => ({
-        x: (Math.random() - 0.5) * 13,
-        y: (Math.random() - 0.5) * 8,
-        z: -2 - Math.random() * 2,
-        speed: 0.2 + Math.random() * 0.35,
-        phase: Math.random() * Math.PI * 2,
-        scale: 0.018 + (i % 3) * 0.01,
-      })),
-    [count]
-  );
-
-  useFrame((state) => {
-    const mesh = meshRef.current;
-    if (!mesh) return;
-    const t = state.clock.getElapsedTime();
+  const positions = useMemo(() => {
+    const arr = new Float32Array(count * 3);
     for (let i = 0; i < count; i++) {
-      const p = particles[i];
-      dummy.position.set(
-        p.x + Math.sin(t * p.speed + p.phase) * 0.18,
-        p.y + Math.cos(t * p.speed + p.phase) * 0.18,
-        p.z
-      );
-      dummy.scale.setScalar(p.scale);
-      dummy.updateMatrix();
-      mesh.setMatrixAt(i, dummy.matrix);
+      arr[i * 3] = (Math.random() - 0.5) * 13;
+      arr[i * 3 + 1] = (Math.random() - 0.5) * 8;
+      arr[i * 3 + 2] = -2 - Math.random() * 2;
     }
-    mesh.instanceMatrix.needsUpdate = true;
+    return arr;
+  }, [count]);
+
+  useFrame((_, delta) => {
+    if (pointsRef.current) {
+      pointsRef.current.rotation.y += delta * 0.025;
+    }
   });
 
   return (
-    <instancedMesh ref={meshRef} args={[undefined, undefined, count]}>
-      <sphereGeometry args={[1, 8, 8]} />
-      <meshBasicMaterial color="#7C5CFF" transparent opacity={0.35} />
-    </instancedMesh>
+    <points ref={pointsRef}>
+      <bufferGeometry>
+        <bufferAttribute attach="attributes-position" count={count} array={positions} itemSize={3} />
+      </bufferGeometry>
+      <pointsMaterial size={0.04} color="#7C5CFF" transparent opacity={0.35} sizeAttenuation />
+    </points>
   );
 };
