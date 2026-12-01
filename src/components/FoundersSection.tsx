@@ -1,7 +1,7 @@
 import React, { useRef } from 'react';
 import { motion, useInView } from 'framer-motion';
 import { Phone, MessageSquare, Mail } from 'lucide-react';
-import { FOUNDERS_DATA } from '../data/wonderpopData';
+import { FOUNDERS_DATA, CONTACT_DATA } from '../data/wonderpopData';
 import { TiltCard } from './TiltCard';
 
 interface FounderCardProps {
@@ -10,7 +10,6 @@ interface FounderCardProps {
   image: string;
   phone: string;
   phoneClean: string;
-  email: string;
   whatsappUrl: string;
   direction: 'left' | 'right';
   isInView: boolean;
@@ -24,7 +23,6 @@ const FounderCard: React.FC<FounderCardProps> = ({
   image,
   phone,
   phoneClean,
-  email,
   whatsappUrl,
   direction,
   isInView,
@@ -67,20 +65,13 @@ const FounderCard: React.FC<FounderCardProps> = ({
                 {role}
               </div>
 
-              <div className="space-y-2 mb-5">
+              <div className="mb-5">
                 <a
                   href={`tel:${phoneClean}`}
-                  className="flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-[#5D5878] hover:text-[#4B2DB8] transition-colors"
+                  className="inline-flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-[#5D5878] hover:text-[#4B2DB8] transition-colors min-h-[32px]"
                 >
                   <Phone size={14} className="text-[#4B2DB8]" />
                   <span>{phone}</span>
-                </a>
-                <a
-                  href={`mailto:${email}`}
-                  className="flex items-center justify-center gap-2 text-xs sm:text-sm font-medium text-[#5D5878] hover:text-[#4B2DB8] transition-colors"
-                >
-                  <Mail size={14} className="text-[#4B2DB8]" />
-                  <span>{email}</span>
                 </a>
               </div>
 
@@ -89,14 +80,14 @@ const FounderCard: React.FC<FounderCardProps> = ({
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-[#4B2DB8] text-white hover:bg-[#3b2292] shadow-sm transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-[#4B2DB8] text-white hover:bg-[#3b2292] shadow-sm transition-colors min-h-[44px]"
                 >
                   <MessageSquare size={14} />
                   <span>WhatsApp</span>
                 </a>
                 <a
                   href={`tel:${phoneClean}`}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-[#F4F1FA] text-[#14102A] border border-[#E8E2F5] hover:border-[#4B2DB8] transition-colors"
+                  className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-xs font-bold bg-[#F4F1FA] text-[#14102A] border border-[#E8E2F5] hover:border-[#4B2DB8] transition-colors min-h-[44px]"
                 >
                   <Phone size={14} />
                   <span>Call</span>
@@ -161,7 +152,6 @@ export const FoundersSection: React.FC = () => {
             image="/images/founders/vamshi.jpg"
             phone={vamshi.phone}
             phoneClean={vamshi.phoneClean}
-            email={vamshi.email}
             whatsappUrl={vamshi.whatsappUrl}
             direction="left"
             isInView={isInView}
@@ -175,13 +165,24 @@ export const FoundersSection: React.FC = () => {
             image="/images/founders/sam.jpg"
             phone={sam.phone}
             phoneClean={sam.phoneClean}
-            email={sam.email}
             whatsappUrl={sam.whatsappUrl}
             direction="right"
             isInView={isInView}
             floatDuration={5.0}
             floatDelay={0.8}
           />
+        </div>
+
+        {/* Centered Business Email Button under both cards */}
+        <div className="mt-10 flex justify-center">
+          <a
+            href={CONTACT_DATA.contactEmailHref}
+            aria-label="Email Wonderpop"
+            className="inline-flex items-center justify-center gap-2.5 px-7 py-3 rounded-full text-sm font-bold bg-white dark:bg-[#1A1438] text-[#14102A] dark:text-white border border-purple-200 dark:border-white/15 shadow-sm hover:bg-[#4B2DB8] hover:text-white hover:border-[#4B2DB8] dark:hover:bg-[#4B2DB8] dark:hover:border-[#4B2DB8] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B2DB8]"
+          >
+            <Mail size={16} />
+            <span>Email us</span>
+          </a>
         </div>
       </div>
     </section>

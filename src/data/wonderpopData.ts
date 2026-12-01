@@ -183,6 +183,12 @@ export const SERVICES_DATA: ServiceItem[] = [
   },
 ];
 
+export const CONTACT_DATA = {
+  instagramUrl: 'https://www.instagram.com/wonderpop.in/',
+  contactEmail: 'contactwonderpop7@gmail.com',
+  contactEmailHref: 'mailto:contactwonderpop7@gmail.com?subject=Hello%20Wonderpop',
+};
+
 export const FOUNDERS_DATA: Founder[] = [
   {
     name: 'Vamshi Jurru',
@@ -190,7 +196,6 @@ export const FOUNDERS_DATA: Founder[] = [
     phone: '+91 95027 59517',
     phoneClean: '+919502759517',
     whatsappUrl: 'https://wa.me/919502759517',
-    email: 'vamshijurru24@gmail.com',
     bio: 'Product visionary & growth strategist obsessively driving high-converting digital architecture and seamless client partnerships.',
     accentColor: '#4B2DB8',
     shirtColor: '#4B2DB8',
@@ -203,7 +208,6 @@ export const FOUNDERS_DATA: Founder[] = [
     phone: '+91 99592 00960',
     phoneClean: '+919959200960',
     whatsappUrl: 'https://wa.me/919959200960',
-    email: 'shyambhukya17@gmail.com',
     bio: 'Creative technologist & brand architect dedicated to crafting hypnotic motion UI and global-standard digital experiences.',
     accentColor: '#FF6B4A',
     shirtColor: '#FF6B4A',

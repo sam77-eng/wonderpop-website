@@ -1,6 +1,6 @@
 import React from 'react';
-import { FOUNDERS_DATA } from '../data/wonderpopData';
-import { Phone, Mail, Instagram, Linkedin, Twitter, Github, Dribbble, ArrowUp } from 'lucide-react';
+import { FOUNDERS_DATA, CONTACT_DATA } from '../data/wonderpopData';
+import { Phone, Mail, Instagram, ArrowUp } from 'lucide-react';
 import { useQuality } from '../hooks/useQuality';
 
 export const Footer: React.FC = () => {
@@ -35,25 +35,28 @@ export const Footer: React.FC = () => {
             <p className="text-sm leading-relaxed max-w-sm text-[#5D5878] dark:text-[#A49FC0]">
               Technology, design and marketing under one roof. A global-standard digital studio for ambitious brands.
             </p>
-            <div className="flex items-center gap-3 pt-2">
-              {[
-                { href: 'https://instagram.com', label: 'Instagram', Icon: Instagram },
-                { href: 'https://linkedin.com', label: 'LinkedIn', Icon: Linkedin },
-                { href: 'https://twitter.com', label: 'Twitter / X', Icon: Twitter },
-                { href: 'https://dribbble.com', label: 'Dribbble', Icon: Dribbble },
-                { href: 'https://github.com', label: 'GitHub', Icon: Github },
-              ].map(({ href, label, Icon }) => (
-                <a
-                  key={label}
-                  href={href}
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label={label}
-                  className="w-9 h-9 rounded-full bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 flex items-center justify-center hover:bg-[#4B2DB8] hover:text-white hover:border-transparent transition-colors"
-                >
-                  <Icon size={16} />
-                </a>
-              ))}
+
+            {/* Exactly TWO clean social/contact links */}
+            <div className="flex flex-wrap items-center gap-3 pt-2">
+              <a
+                href={CONTACT_DATA.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Wonderpop on Instagram"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 text-[#14102A] dark:text-white hover:bg-[#FF6B4A] hover:text-white hover:border-[#FF6B4A] dark:hover:bg-[#FF6B4A] dark:hover:border-[#FF6B4A] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B4A]"
+              >
+                <Instagram size={16} />
+                <span>Instagram</span>
+              </a>
+
+              <a
+                href={CONTACT_DATA.contactEmailHref}
+                aria-label="Email Wonderpop"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full text-xs sm:text-sm font-semibold bg-purple-50 dark:bg-white/5 border border-purple-200 dark:border-white/10 text-[#14102A] dark:text-white hover:bg-[#4B2DB8] hover:text-white hover:border-[#4B2DB8] dark:hover:bg-[#4B2DB8] dark:hover:border-[#4B2DB8] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B2DB8]"
+              >
+                <Mail size={16} />
+                <span>Email us</span>
+              </a>
             </div>
           </div>
 
@@ -85,7 +88,7 @@ export const Footer: React.FC = () => {
             </ul>
           </div>
 
-          <div className="lg:col-span-4 space-y-4">
+          <div className="lg:col-span-4 space-y-3">
             <h4 className="text-sm font-bold uppercase tracking-wider text-[#14102A] dark:text-white">
               Direct Contact
             </h4>
@@ -98,10 +101,6 @@ export const Footer: React.FC = () => {
                 <Phone size={13} className="text-[#4B2DB8]" />
                 <span>{vamshi.phone}</span>
               </a>
-              <a href={`mailto:${vamshi.email}`} className="flex items-center gap-1.5 hover:underline">
-                <Mail size={13} className="text-[#4B2DB8]" />
-                <span>{vamshi.email}</span>
-              </a>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-purple-50/50 dark:bg-white/5 border border-purple-100 dark:border-white/10 text-xs sm:text-sm space-y-1">
@@ -112,9 +111,16 @@ export const Footer: React.FC = () => {
                 <Phone size={13} className="text-[#FF6B4A]" />
                 <span>{sam.phone}</span>
               </a>
-              <a href={`mailto:${sam.email}`} className="flex items-center gap-1.5 hover:underline">
-                <Mail size={13} className="text-[#FF6B4A]" />
-                <span>{sam.email}</span>
+            </div>
+
+            <div className="p-3.5 rounded-2xl bg-purple-50/50 dark:bg-white/5 border border-purple-100 dark:border-white/10 text-xs sm:text-sm">
+              <a
+                href={CONTACT_DATA.contactEmailHref}
+                aria-label="Email Wonderpop"
+                className="flex items-center gap-2 font-semibold text-[#14102A] dark:text-white hover:text-[#4B2DB8] dark:hover:text-[#FF9BD0] transition-colors"
+              >
+                <Mail size={14} className="text-[#4B2DB8] dark:text-[#FF9BD0]" />
+                <span>{CONTACT_DATA.contactEmail}</span>
               </a>
             </div>
           </div>
@@ -124,7 +130,6 @@ export const Footer: React.FC = () => {
           <div>© 2026 Wonderpop. All rights reserved. Built to global agency standards.</div>
 
           <div className="flex items-center gap-4">
-            {/* Quality: Auto / High / Low Toggle */}
             <button
               type="button"
               onClick={cyclePreference}

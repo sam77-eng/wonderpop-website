@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Sun, Moon, ArrowUpRight, Menu, X } from 'lucide-react';
+import { Sun, Moon, ArrowUpRight, Menu, X, Instagram, Mail } from 'lucide-react';
 import { useTheme } from '../hooks/useTheme';
+import { CONTACT_DATA } from '../data/wonderpopData';
 
 export const Navbar: React.FC = () => {
   const { theme, toggleTheme } = useTheme();
@@ -83,7 +84,27 @@ export const Navbar: React.FC = () => {
             <a href="#why-us" onClick={() => setMobileMenuOpen(false)} className="text-base font-semibold py-2 text-[#14102A] dark:text-white border-b border-gray-200/60 dark:border-white/5">Why Wonderpop</a>
             <a href="#founders" onClick={() => setMobileMenuOpen(false)} className="text-base font-semibold py-2 text-[#14102A] dark:text-white border-b border-gray-200/60 dark:border-white/5">Founders</a>
             <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="text-base font-semibold py-2 text-[#14102A] dark:text-white border-b border-gray-200/60 dark:border-white/5">Contact</a>
-            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="mt-2 w-full text-center py-3 rounded-full text-sm font-bold bg-[#FF6B4A] text-white">Let’s talk</a>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="mt-2 w-full text-center py-3 rounded-full text-sm font-bold bg-[#FF6B4A] text-white min-h-[44px] flex items-center justify-center">Let’s talk</a>
+            <div className="flex items-center gap-2.5 pt-2">
+              <a
+                href={CONTACT_DATA.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Wonderpop on Instagram"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-semibold bg-white dark:bg-white/10 text-[#14102A] dark:text-white border border-purple-200 dark:border-white/15 hover:bg-[#FF6B4A] hover:text-white hover:border-[#FF6B4A] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FF6B4A]"
+              >
+                <Instagram size={15} />
+                <span>Instagram</span>
+              </a>
+              <a
+                href={CONTACT_DATA.contactEmailHref}
+                aria-label="Email Wonderpop"
+                className="flex-1 inline-flex items-center justify-center gap-2 py-2.5 rounded-full text-xs font-semibold bg-white dark:bg-white/10 text-[#14102A] dark:text-white border border-purple-200 dark:border-white/15 hover:bg-[#4B2DB8] hover:text-white hover:border-[#4B2DB8] transition-colors min-h-[44px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4B2DB8]"
+              >
+                <Mail size={15} />
+                <span>Email us</span>
+              </a>
+            </div>
           </div>
         </div>
       )}

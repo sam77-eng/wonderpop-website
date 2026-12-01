@@ -32,7 +32,6 @@ export interface Founder {
   phone: string;
   phoneClean: string;
   whatsappUrl: string;
-  email: string;
   bio: string;
   accentColor: string;
   shirtColor: string;
