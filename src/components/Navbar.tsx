@@ -24,16 +24,16 @@ export const Navbar: React.FC = () => {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
         {/* Official Wonderpop Logo (kept untouched with white card) */}
-        <a href="#" className="flex items-center gap-2.5 sm:gap-3 group">
+        <a href="#top" aria-label="Wonderpop Studio home" className="flex items-center gap-2.5 sm:gap-3 group">
           <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl overflow-hidden shadow-sm border border-white/25 flex-shrink-0">
-            <img src="/wonderpop-icon.jpg" alt="Wonderpop App Icon" className="w-full h-full object-cover" />
+            <img src="/wonderpop-icon.jpg" alt="Wonderpop Studio app icon" width={40} height={40} className="w-full h-full object-cover" />
           </div>
           <div className="h-7 sm:h-8 flex items-center overflow-hidden rounded-md">
-            <img src="/wonderpop-wordmark.jpg" alt="Wonderpop" className="h-full w-auto object-contain" />
+            <img src="/wonderpop-wordmark.jpg" alt="Wonderpop Studio wordmark" className="h-full w-auto object-contain" />
           </div>
         </a>
 
-        <nav className="hidden md:flex items-center gap-7 lg:gap-8">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-7 lg:gap-8">
           <a href="#services" className="text-sm font-semibold text-[#5D5878] dark:text-[#A49FC0] hover:text-[#4B2DB8] dark:hover:text-[#FF6B4A] transition-colors">
             Services
           </a>

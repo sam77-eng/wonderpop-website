@@ -28,7 +28,9 @@ export const Footer: React.FC = () => {
             <div className="w-56 sm:w-64">
               <img
                 src="/wonderpop-wordmark.jpg"
-                alt="Wonderpop"
+                alt="Wonderpop Studio – Where Brands Become Wonders logo"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-auto object-contain rounded-xl shadow-sm"
               />
             </div>
@@ -61,9 +63,9 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="lg:col-span-3 space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-[#14102A] dark:text-white">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#14102A] dark:text-white">
               Navigation
-            </h4>
+            </h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <a href="#services" className="hover:text-[#4B2DB8] dark:hover:text-[#FF6B4A] transition-colors">
@@ -89,9 +91,9 @@ export const Footer: React.FC = () => {
           </div>
 
           <div className="lg:col-span-4 space-y-3">
-            <h4 className="text-sm font-bold uppercase tracking-wider text-[#14102A] dark:text-white">
+            <h3 className="text-sm font-bold uppercase tracking-wider text-[#14102A] dark:text-white">
               Direct Contact
-            </h4>
+            </h3>
 
             <div className="p-3.5 rounded-2xl bg-purple-50/50 dark:bg-white/5 border border-purple-100 dark:border-white/10 text-xs sm:text-sm space-y-1">
               <div className="font-bold text-[#14102A] dark:text-white">

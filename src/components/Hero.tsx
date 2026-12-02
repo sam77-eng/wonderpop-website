@@ -18,7 +18,11 @@ export const Hero: React.FC<HeroProps> = ({ introFinished }) => {
   }, [introFinished]);
 
   return (
-    <section className="relative z-20 min-h-[100dvh] sm:min-h-[100svh] flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 pt-20 sm:pt-20 md:pt-24 pb-8 sm:pb-12 overflow-hidden">
+    <section
+      id="top"
+      aria-label="Wonderpop Studio Overview"
+      className="relative z-20 min-h-[100dvh] sm:min-h-[100svh] flex flex-col items-center justify-center text-center px-4 sm:px-6 lg:px-8 pt-20 sm:pt-20 md:pt-24 pb-8 sm:pb-12 overflow-hidden"
+    >
       {/* Subtle static depth glow in dark mode */}
       <div
         className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[550px] sm:w-[780px] h-[360px] sm:h-[460px] rounded-full pointer-events-none opacity-0 dark:opacity-100 transition-opacity duration-500 z-0"
@@ -41,7 +45,7 @@ export const Hero: React.FC<HeroProps> = ({ introFinished }) => {
           className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-purple-100/80 dark:bg-purple-900/35 border border-purple-200 dark:border-purple-700/40 text-xs sm:text-sm font-semibold text-[#4B2DB8] dark:text-[#FF9BD0] mb-3 sm:mb-4 shadow-sm"
         >
           <Sparkles size={14} className="text-[#FF6B4A]" />
-          <span>Next-Generation Digital Agency &amp; Studio</span>
+          <span>Wonderpop Studio — Digital Agency &amp; 3D Web</span>
         </motion.div>
 
         {/* Wordmark Logo kept untouched with white card, 3D fly-in */}
@@ -53,7 +57,9 @@ export const Hero: React.FC<HeroProps> = ({ introFinished }) => {
         >
           <img
             src="/wonderpop-wordmark.jpg"
-            alt="Wonderpop"
+            alt="Wonderpop Studio – Where Brands Become Wonders script logo"
+            fetchPriority="high"
+            decoding="async"
             className={`w-full max-w-[340px] sm:max-w-[420px] md:max-w-[460px] h-auto object-contain rounded-2xl drop-shadow-md logo-reveal-mask ${
               revealed ? 'logo-revealed' : ''
             }`}
@@ -78,7 +84,7 @@ export const Hero: React.FC<HeroProps> = ({ introFinished }) => {
           transition={{ duration: 0.65, delay: 0.4, ease: 'easeOut' }}
           className="text-xs sm:text-base md:text-lg text-[#5D5878] dark:text-[#A49FC0] max-w-xl font-normal leading-relaxed mb-5 sm:mb-6 px-2"
         >
-          Technology, design and marketing under one roof. A global-standard digital studio for ambitious brands.
+          Technology, 3D web design, e-commerce and marketing under one roof. Wonderpop Digital Agency builds high-converting experiences for ambitious brands.
         </motion.p>
 
         {/* Dual Magnetic CTAs */}

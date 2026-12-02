@@ -51,8 +51,9 @@ const FounderCard: React.FC<FounderCardProps> = ({
             <div className="w-full h-64 sm:h-72 overflow-hidden bg-gray-50">
               <img
                 src={image}
-                alt={name}
+                alt={`${name}, Co-Founder of Wonderpop Studio`}
                 loading="eager"
+                decoding="async"
                 className="w-full h-full object-cover object-top block"
               />
             </div>

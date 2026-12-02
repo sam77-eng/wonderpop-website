@@ -196,8 +196,19 @@ export const ServicesSection: React.FC<ServicesSectionProps> = ({ onVisibilityCh
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
       style={{ height: `calc(100svh + ${totalServices * 60}svh)` }}
+      aria-label="Wonderpop Studio Digital Services"
       className="relative z-20 bg-[#14102A] bg-radial-navy text-white focus:outline-none"
     >
+      <h2 className="sr-only">
+        Wonderpop Studio Services — Web Design, 3D Website Design, E-Commerce &amp; Full-Stack Development
+      </h2>
+      <ul className="sr-only">
+        {SERVICES_DATA.map((srv) => (
+          <li key={srv.id}>
+            {srv.number}. {srv.title}: {srv.shortDesc} {srv.fullDesc}
+          </li>
+        ))}
+      </ul>
       {/* ONE Sticky Stage inside normal page flow */}
       <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pt-20 sm:pt-24 pb-4 overflow-x-clip">
         {/* Section Header Bar */}

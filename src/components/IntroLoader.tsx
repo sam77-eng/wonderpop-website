@@ -113,7 +113,7 @@ export const IntroLoader: React.FC<IntroLoaderProps> = ({ onComplete }) => {
           ref={iconRef}
           className="w-20 h-20 sm:w-24 sm:h-24 rounded-24 overflow-hidden shadow-2xl border border-white/20"
         >
-          <img src="/wonderpop-icon.jpg" alt="Wonderpop" className="w-full h-full object-cover" />
+          <img src="/wonderpop-icon.jpg" alt="Wonderpop Studio icon" width={96} height={96} className="w-full h-full object-cover" />
         </div>
         <div
           ref={textRef}

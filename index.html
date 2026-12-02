@@ -3,9 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Wonderpop – Where brands become wonders</title>
-    <meta name="description" content="Wonderpop is a digital agency for web, app, branding and marketing. We design, build and market digital experiences that make people stop scrolling." />
+    <title>Wonderpop Studio | Premium Web Design &amp; Digital Agency</title>
+    <meta name="description" content="Wonderpop Studio is a digital agency crafting premium web design, 3D websites, e-commerce stores, full-stack apps, UI/UX, and SEO in Warangal, Telangana &amp; globally." />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <meta name="theme-color" content="#14102A" />
+    <link rel="canonical" href="https://wonderpop-studio.vercel.app/" />
 
     <!-- Prevent theme flash before first paint -->
     <script>
@@ -21,44 +23,117 @@
       })();
     </script>
 
-    <!-- Open Graph / Meta -->
+    <!-- Open Graph / Social Meta -->
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Wonderpop – Where brands become wonders" />
-    <meta property="og:description" content="Technology, design and marketing under one roof. A global-standard digital studio for ambitious brands." />
-    <meta property="og:image" content="/wonderpop-icon.jpg" />
+    <meta property="og:site_name" content="Wonderpop Studio" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://wonderpop-studio.vercel.app/" />
+    <meta property="og:title" content="Wonderpop Studio | Premium Web Design &amp; Digital Agency" />
+    <meta property="og:description" content="Wonderpop – Where Brands Become Wonders. Technology, 3D web design, e-commerce development, UI/UX, and growth marketing under one roof." />
+    <meta property="og:image" content="https://wonderpop-studio.vercel.app/wonderpop-icon.jpg" />
+    <meta property="og:image:alt" content="Wonderpop Studio logo – Where Brands Become Wonders" />
 
-    <!-- Favicon -->
+    <!-- Twitter Card Meta -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Wonderpop Studio | Premium Web Design &amp; Digital Agency" />
+    <meta name="twitter:description" content="Premium web design, 3D website design, e-commerce, and full-stack development by Wonderpop Digital Agency." />
+    <meta name="twitter:image" content="https://wonderpop-studio.vercel.app/wonderpop-icon.jpg" />
+    <meta name="twitter:image:alt" content="Wonderpop Studio official icon" />
+
+    <!-- Favicon & Icons -->
     <link rel="icon" type="image/jpeg" href="/wonderpop-icon.jpg" />
+    <link rel="shortcut icon" type="image/jpeg" href="/wonderpop-icon.jpg" />
     <link rel="apple-touch-icon" href="/wonderpop-icon.jpg" />
+
+    <!-- Preload Above-the-Fold Brand Assets for LCP -->
+    <link rel="preload" as="image" href="/wonderpop-wordmark.jpg" />
 
     <!-- Google Fonts: Sora -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
 
-    <!-- JSON-LD Structured Data -->
+    <!-- JSON-LD Structured Data (Organization, WebSite, ProfessionalService) -->
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Organization",
-        "name": "Wonderpop",
-        "description": "Technology, design and marketing under one roof. A global-standard digital studio for ambitious brands.",
-        "email": "contactwonderpop7@gmail.com",
-        "sameAs": [
-          "https://www.instagram.com/wonderpop.in/"
-        ],
-        "contactPoint": [
+        "@graph": [
           {
-            "@type": "ContactPoint",
-            "telephone": "+91-95027-59517",
+            "@type": "Organization",
+            "@id": "https://wonderpop-studio.vercel.app/#organization",
+            "name": "Wonderpop Studio",
+            "alternateName": [
+              "Wonderpop",
+              "Wonderpop Digital Agency",
+              "Wonderpop – Where Brands Become Wonders"
+            ],
+            "url": "https://wonderpop-studio.vercel.app/",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "https://wonderpop-studio.vercel.app/wonderpop-icon.jpg"
+            },
+            "description": "Wonderpop Studio is a full-service digital agency specializing in premium web design, 3D website design, e-commerce, full-stack development, UI/UX design, branding, and performance marketing.",
             "email": "contactwonderpop7@gmail.com",
-            "contactType": "customer service"
+            "sameAs": [
+              "https://www.instagram.com/wonderpop.in/"
+            ],
+            "founder": [
+              {
+                "@type": "Person",
+                "name": "Vamshi Jurru"
+              },
+              {
+                "@type": "Person",
+                "name": "Sam Bhukya"
+              }
+            ],
+            "contactPoint": [
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-95027-59517",
+                "email": "contactwonderpop7@gmail.com",
+                "contactType": "customer service"
+              },
+              {
+                "@type": "ContactPoint",
+                "telephone": "+91-99592-00960",
+                "email": "contactwonderpop7@gmail.com",
+                "contactType": "sales"
+              }
+            ]
           },
           {
-            "@type": "ContactPoint",
-            "telephone": "+91-99592-00960",
+            "@type": "WebSite",
+            "@id": "https://wonderpop-studio.vercel.app/#website",
+            "url": "https://wonderpop-studio.vercel.app/",
+            "name": "Wonderpop Studio",
+            "alternateName": "Wonderpop – Where Brands Become Wonders",
+            "publisher": {
+              "@id": "https://wonderpop-studio.vercel.app/#organization"
+            },
+            "inLanguage": "en"
+          },
+          {
+            "@type": "ProfessionalService",
+            "@id": "https://wonderpop-studio.vercel.app/#service",
+            "name": "Wonderpop Studio",
+            "url": "https://wonderpop-studio.vercel.app/",
+            "image": "https://wonderpop-studio.vercel.app/wonderpop-wordmark.jpg",
             "email": "contactwonderpop7@gmail.com",
-            "contactType": "sales"
+            "telephone": "+91-95027-59517",
+            "areaServed": [
+              { "@type": "City", "name": "Warangal" },
+              { "@type": "City", "name": "Hanamkonda" },
+              { "@type": "State", "name": "Telangana" },
+              { "@type": "Country", "name": "India" },
+              "Worldwide"
+            ],
+            "sameAs": [
+              "https://www.instagram.com/wonderpop.in/"
+            ],
+            "parentOrganization": {
+              "@id": "https://wonderpop-studio.vercel.app/#organization"
+            }
           }
         ]
       }
