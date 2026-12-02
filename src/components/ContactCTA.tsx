@@ -44,7 +44,7 @@ export const ContactCTA: React.FC = () => {
   };
 
   return (
-    <section id="contact" className="relative z-20 py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
+    <section id="contact" aria-label="Contact Wonderpop Studio" className="relative z-20 py-20 px-4 sm:px-6 lg:px-8 max-w-6xl mx-auto">
       <div className="relative rounded-[36px] sm:rounded-[48px] bg-gradient-to-br from-[#4B2DB8] via-[#7B32B6] to-[#FF6B4A] text-white p-8 sm:p-14 lg:p-20 overflow-hidden shadow-2xl">
         <div className="relative z-10 max-w-3xl mx-auto text-center mb-12">
           <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/15 border border-white/20 text-xs sm:text-sm font-bold uppercase tracking-widest text-white mb-6">

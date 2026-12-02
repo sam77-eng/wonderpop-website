@@ -29,7 +29,7 @@ export const Navbar: React.FC = () => {
             <img src="/wonderpop-icon.jpg" alt="Wonderpop Studio app icon" width={40} height={40} className="w-full h-full object-cover" />
           </div>
           <div className="h-7 sm:h-8 flex items-center overflow-hidden rounded-md">
-            <img src="/wonderpop-wordmark.jpg" alt="Wonderpop Studio wordmark" className="h-full w-auto object-contain" />
+            <img src="/wonderpop-wordmark.jpg" alt="Wonderpop Studio wordmark" width={760} height={301} className="h-full w-auto object-contain" />
           </div>
         </a>
 

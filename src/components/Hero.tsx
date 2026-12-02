@@ -58,6 +58,8 @@ export const Hero: React.FC<HeroProps> = ({ introFinished }) => {
           <img
             src="/wonderpop-wordmark.jpg"
             alt="Wonderpop Studio – Where Brands Become Wonders script logo"
+            width={760}
+            height={301}
             fetchPriority="high"
             decoding="async"
             className={`w-full max-w-[340px] sm:max-w-[420px] md:max-w-[460px] h-auto object-contain rounded-2xl drop-shadow-md logo-reveal-mask ${
@@ -84,7 +86,7 @@ export const Hero: React.FC<HeroProps> = ({ introFinished }) => {
           transition={{ duration: 0.65, delay: 0.4, ease: 'easeOut' }}
           className="text-xs sm:text-base md:text-lg text-[#5D5878] dark:text-[#A49FC0] max-w-xl font-normal leading-relaxed mb-5 sm:mb-6 px-2"
         >
-          Technology, 3D web design, e-commerce and marketing under one roof. Wonderpop Digital Agency builds high-converting experiences for ambitious brands.
+          A creative web design agency uniting 3D website design, UI/UX, e-commerce website development and growth marketing under one roof.
         </motion.p>
 
         {/* Dual Magnetic CTAs */}

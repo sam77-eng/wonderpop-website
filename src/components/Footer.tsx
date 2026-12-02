@@ -29,6 +29,8 @@ export const Footer: React.FC = () => {
               <img
                 src="/wonderpop-wordmark.jpg"
                 alt="Wonderpop Studio – Where Brands Become Wonders logo"
+                width={760}
+                height={301}
                 loading="lazy"
                 decoding="async"
                 className="w-full h-auto object-contain rounded-xl shadow-sm"
@@ -67,6 +69,11 @@ export const Footer: React.FC = () => {
               Navigation
             </h3>
             <ul className="space-y-2 text-sm">
+              <li>
+                <a href="#philosophy" className="hover:text-[#4B2DB8] dark:hover:text-[#FF6B4A] transition-colors">
+                  Our Philosophy
+                </a>
+              </li>
               <li>
                 <a href="#services" className="hover:text-[#4B2DB8] dark:hover:text-[#FF6B4A] transition-colors">
                   All 15 Services
